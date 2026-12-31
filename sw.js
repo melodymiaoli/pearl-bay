@@ -1,0 +1,75 @@
+/* Offline support. FILES maps each file to a fingerprint, so an update downloads only what changed. Made by the build. */
+const FILES={
+"index.html": "1557430945",
+"course.json": "17692e1b40",
+"strokes.json": "c70c836798",
+"hanzi-writer.min.js": "e40628ac50",
+"manifest.webmanifest": "5537d391a7",
+"fonts/baloo-2-latin-700-normal.woff2": "8cd5bf793f",
+"fonts/baloo-2-latin-800-normal.woff2": "3f4eaad71f",
+"fonts/lexend-latin-400-normal.woff2": "c00cdcd4be",
+"fonts/lexend-latin-600-normal.woff2": "6629bc47e4",
+"icons/icon-180.png": "47783c53de",
+"icons/icon-192.png": "053059f38e",
+"icons/icon-512.png": "ffd42d0988",
+"voice/common.json": "698383020c",
+"voice/common.mp3": "8a7edb3c7d",
+"voice/week1.json": "97ad356d59",
+"voice/week1.mp3": "b88544fd04",
+"voice/week10.json": "d7448501ff",
+"voice/week10.mp3": "91615c6d14",
+"voice/week11.json": "ffe942fa53",
+"voice/week11.mp3": "a00c90ac18",
+"voice/week12.json": "7ff5cd8538",
+"voice/week12.mp3": "6c23c76927",
+"voice/week13.json": "f822b0344e",
+"voice/week13.mp3": "f728a298e1",
+"voice/week14.json": "a45e12296d",
+"voice/week14.mp3": "a0d67f7070",
+"voice/week15.json": "0317dbb8e2",
+"voice/week15.mp3": "7c4680f708",
+"voice/week16.json": "bca2a00382",
+"voice/week16.mp3": "16037869eb",
+"voice/week17.json": "2e3db10b3e",
+"voice/week17.mp3": "87d9e6bfa2",
+"voice/week18.json": "1d4283102b",
+"voice/week18.mp3": "68261c50d2",
+"voice/week19.json": "3818389c7c",
+"voice/week19.mp3": "d3aebf76a0",
+"voice/week2.json": "30506afb8b",
+"voice/week2.mp3": "2574909ec9",
+"voice/week20.json": "cab26b47e8",
+"voice/week20.mp3": "a6596681fb",
+"voice/week21.json": "8c630f1c29",
+"voice/week21.mp3": "a1d9e62863",
+"voice/week22.json": "129680b032",
+"voice/week22.mp3": "ebb938b37d",
+"voice/week23.json": "537d4c40b6",
+"voice/week23.mp3": "8be0213a0b",
+"voice/week24.json": "7ce22e783c",
+"voice/week24.mp3": "6abc93f905",
+"voice/week3.json": "991c284c50",
+"voice/week3.mp3": "2ca4592c66",
+"voice/week4.json": "cb6f4d2147",
+"voice/week4.mp3": "88040c508b",
+"voice/week5.json": "2672ae4014",
+"voice/week5.mp3": "d5f5966f73",
+"voice/week6.json": "64e164c73f",
+"voice/week6.mp3": "6ebaf32034",
+"voice/week7.json": "3fc49f0e8b",
+"voice/week7.mp3": "d7f6c586a1",
+"voice/week8.json": "c360ee9aae",
+"voice/week8.mp3": "58efbb5a8d",
+"voice/week9.json": "df91e4ac91",
+"voice/week9.mp3": "6cf639a917"
+};
+const C='pearl-bay-1',key=f=>new URL(f+'?v='+FILES[f],self.registration.scope).href,isVoice=f=>f.startsWith('voice/');
+const save=async(c,f)=>{if(await c.match(key(f)))return;const r=await fetch(new URL(f,self.registration.scope),{cache:'no-cache'});if(!r.ok)throw 0;await c.put(key(f),r)};
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>Promise.all(Object.keys(FILES).filter(f=>!isVoice(f)).map(f=>save(c,f)))).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{const c=await caches.open(C),ok=new Set(Object.keys(FILES).map(key));for(const r of await c.keys())if(!ok.has(r.url)&&!r.url.includes('hanzi-writer-data'))await c.delete(r);await self.clients.claim()})()));
+let busy=0;
+self.addEventListener('message',e=>{if(e.data==='save'&&!busy)e.waitUntil((async()=>{busy=1;const c=await caches.open(C),A=Object.keys(FILES),tell=async n=>{for(const w of await self.clients.matchAll())w.postMessage({have:n,all:A.length})};let n=0;try{for(const f of A){await save(c,f);n++;if(n%4===0||n===A.length)await tell(n)}}catch{await tell(n)}busy=0})())});
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url),s=self.registration.scope;
+ if(u.href.includes('/hanzi-writer-data@')){e.respondWith(caches.open(C).then(async c=>(await c.match(u.href))||fetch(e.request).then(r=>{if(r.ok)c.put(u.href,r.clone());return r})));return}
+ if(!u.href.startsWith(s))return;let f=u.pathname.slice(new URL(s).pathname.length)||'index.html';if(!FILES[f])return;
+ e.respondWith(caches.open(C).then(async c=>(await c.match(key(f)))||fetch(e.request).then(r=>{if(r.ok&&r.status===200)c.put(key(f),r.clone());return r})))});
