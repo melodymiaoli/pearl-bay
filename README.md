@@ -13,4 +13,4 @@ Progress, family recordings and the child's name stay on the device. Nothing is 
 
 ## Credits
 
-Characters and words: [Audio-CMN](https://github.com/hugolpz/audio-cmn/) (CC BY-SA 4.0, 2015), Chen Wang, Yue Tan, Nicolas Vion, Hugo Pierre Lopez. The clips were trimmed, set to one volume and packed into `voice/`; those clips stay under CC BY-SA 4.0. Story voice: Kokoro text-to-speech (Apache 2.0). Stroke player: Hanzi Writer (MIT). Stroke data: Make Me a Hanzi, Arphic Public License (`strokes-license.txt`). Fonts: Baloo 2 and Lexend (SIL Open Font License, see `fonts/`).
+Characters and words: [Audio-CMN](https://github.com/hugolpz/audio-cmn/) (CC BY-SA 4.0, 2015), Chen Wang, Yue Tan, Nicolas Vion, Hugo Pierre Lopez. The clips were trimmed, set to one volume and packed into `voice/`; those clips stay under CC BY-SA 4.0. Chinese story voice: Matcha-TTS by icefall, trained on the Baker Chinese voice dataset, for non-commercial use only. English voice: Kokoro text-to-speech (Apache 2.0). Stroke player: Hanzi Writer (MIT). Stroke data: Make Me a Hanzi, Arphic Public License (`strokes-license.txt`). Fonts: Baloo 2 and Lexend (SIL Open Font License, see `fonts/`).
