@@ -1,6 +1,6 @@
 /* Offline support. FILES maps each file to a fingerprint, so an update downloads only what changed. Made by the build. */
 const FILES={
-"index.html": "44bc34a9fd",
+"index.html": "6cb42f3d59",
 "course.json": "e561e8f576",
 "strokes.json": "c70c836798",
 "hanzi-writer.min.js": "e40628ac50",
@@ -66,7 +66,7 @@ const FILES={
 "voice/week9.mp3": "814a0877cb"
 };
 const C='pearl-bay-1',key=f=>new URL(f+'?v='+FILES[f],self.registration.scope).href,isVoice=f=>f.startsWith('voice/');
-const save=async(c,f)=>{if(await c.match(key(f)))return;const r=await fetch(new URL(f,self.registration.scope),{cache:'no-cache'});if(!r.ok)throw 0;await c.put(key(f),r)};
+const save=async(c,f)=>{if(await c.match(key(f)))return;const r=await fetch(key(f),{cache:'no-cache'});if(!r.ok)throw 0;await c.put(key(f),r)};
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>Promise.all(Object.keys(FILES).filter(f=>!isVoice(f)).map(f=>save(c,f)))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{const c=await caches.open(C),ok=new Set(Object.keys(FILES).map(key));for(const r of await c.keys())if(!ok.has(r.url)&&!r.url.includes('hanzi-writer-data'))await c.delete(r);await self.clients.claim()})()));
 let busy=0;
